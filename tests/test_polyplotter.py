@@ -50,6 +50,26 @@ def test_square_wkt():
     p(square_wkt)
 
 
+@pytest.mark.parametrize("width, height", [(12, 2), (2, 12)])
+@pytest.mark.parametrize("invert_y", [True, False])
+def test_square_axes(width, height, invert_y, monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+    try:
+        p([(0, 0), (width, 0), (width, height), (0, height)], invert_y=invert_y)
+        ax = plt.gca()
+        ax.figure.canvas.draw()
+        box = ax.get_window_extent()
+        assert box.width == pytest.approx(box.height)
+        xmin, xmax = ax.get_xlim()
+        ymin, ymax = sorted(ax.get_ylim())
+        assert xmax - xmin == pytest.approx(ymax - ymin)
+        assert xmin <= 0 < width <= xmax
+        assert ymin <= 0 < height <= ymax
+        assert ax.yaxis_inverted() == invert_y
+    finally:
+        plt.close()
+
+
 def test_simple_poly():
     simple_poly_wkt = (
         "POLYGON ((45 58, 46 59, 57 55, 54 46, 44 49, 46 53, 44 54, 45 58))"

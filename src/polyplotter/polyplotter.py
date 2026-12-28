@@ -6,7 +6,7 @@ from shapely.wkt import loads as load_wkt
 
 
 def plotpoly(obj, verbose=False, invert_y=True):
-    """Plot polygons from various input types."""
+    """Plot polygons on square axes with equal x and y scales."""
     try:
         # Setup plot
         fig, ax = plt.subplots()
@@ -60,7 +60,8 @@ def plotpoly(obj, verbose=False, invert_y=True):
         else:
             raise ValueError(f"Unsupported object type: {type(obj)}.")
 
-        plt.gca().set_aspect("equal", adjustable="box")
+        ax.set_box_aspect(1)
+        ax.set_aspect("equal", adjustable="datalim")
         plt.show()
 
     except Exception as e:
